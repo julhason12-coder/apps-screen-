@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>RGB Login & Register</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    min-height: 100vh;
+    background: #05050a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    color: #ffffff;
+    overflow-x: hidden;
+  }
+
+  /* Continuous RGB Animations */
+  @keyframes rgbFlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  @keyframes rgbGlow {
+    0%   { box-shadow: 0 0 18px rgba(255, 0, 85, 0.55), 0 0 4px rgba(255, 0, 85, 0.8); }
+    25%  { box-shadow: 0 0 18px rgba(255, 190, 0, 0.55), 0 0 4px rgba(255, 190, 0, 0.8); }
+    50%  { box-shadow: 0 0 18px rgba(0, 255, 136, 0.55), 0 0 4px rgba(0, 255, 136, 0.8); }
+    75%  { box-shadow: 0 0 18px rgba(0, 170, 255, 0.55), 0 0 4px rgba(0, 170, 255, 0.8); }
+    100% { box-shadow: 0 0 18px rgba(190, 0, 255, 0.55), 0 0 4px rgba(190, 0, 255, 0.8); }
+  }
+
+  @keyframes rgbText {
+    0%   { color: #ff2a6d; text-shadow: 0 0 8px rgba(255,42,109,0.7); }
+    33%  { color: #05d9e8; text-shadow: 0 0 8px rgba(5,217,232,0.7); }
+    66%  { color: #00ff88; text-shadow: 0 0 8px rgba(0,255,136,0.7); }
+    100% { color: #d600ff; text-shadow: 0 0 8px rgba(214,0,255,0.7); }
+  }
+
+  /* Outer RGB Border Card */
+  .rgb-card {
+    position: relative;
+    width: 100%;
+    max-width: 390px;
+    border-radius: 22px;
+    padding: 3px;
+    background: linear-gradient(120deg, #ff0055, #ffaa00, #00ff88, #00bbff, #aa00ff, #ff0055);
+    background-size: 300% 300%;
+    animation: rgbFlow 4s ease infinite, rgbGlow 6s linear infinite alternate;
+  }
+
+  .card-inner {
+    background: #0d0f18;
+    border-radius: 19px;
+    padding: 26px 22px;
+  }
+
+  .title {
+    text-align: center;
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    animation: rgbText 5s linear infinite alternate;
+  }
+
+  .subtitle {
+    text-align: center;
+    font-size: 13px;
+    color: #9ba3b5;
+    margin-bottom: 20px;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    background: #151826;
+    padding: 5px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+  }
+
+  .tab-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: #9ba3b5;
+    padding: 10px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.25s;
+  }
+
+  .tab-btn.active {
+    background: linear-gradient(90deg, #ff0055, #00bbff, #00ff88);
+    background-size: 200% 200%;
+    animation: rgbFlow 3s ease infinite;
+    color: #05050a;
+    font-weight: 700;
+  }
+
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeIn 0.25s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* RGB Input Wrapper */
+  .input-group {
+    margin-bottom: 14px;
+  }
+
+  .input-group label {
+    display: block;
+    font-size: 12px;
+    color: #cfd6e6;
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+
+  .rgb-input-wrap {
+    padding: 2px;
+    border-radius: 12px;
+    background: linear-gradient(90deg, #ff0055, #ffcc00, #00ff88, #00ccff, #aa00ff);
+    background-size: 300% 300%;
+    animation: rgbFlow 5s linear infinite;
+  }
+
+  /* Confirm Password Red/Green States */
+  .rgb-input-wrap.confirm-red {
+    background: #ff2a2a !important;
+    animation: none !important;
+    box-shadow: 0 0 12px rgba(255, 42, 42, 0.75);
+  }
+
+  .rgb-input-wrap.confirm-green {
+    background: #00e676 !important;
+    animation: none !important;
+    box-shadow: 0 0 12px rgba(0, 230, 118, 0.75);
+  }
+
+  .rgb-input-wrap input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: #121521;
+    color: #ffffff;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+  }
+
+  .match-status {
+    font-size: 12px;
+    margin-top: 5px;
+    font-weight: 600;
+    color: #ff4d4d;
+  }
+
+  .match-status.matched {
+    color: #00e676;
+  }
+
+  /* Remember Me & Forgot Password Row */
+  .options-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 10px 0 18px;
+    font-size: 13px;
+  }
+
+  .remember-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 8px;
+    border: 1.5px solid #00ff88;
+    animation: rgbGlow 5s linear infinite alternate;
+    user-select: none;
+  }
+
+  .remember-label input {
+    accent-color: #00ff88;
+    width: 15px;
+    height: 15px;
+  }
+
+  .forgot-link {
+    background: none;
+    border: none;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: underline;
+    animation: rgbText 3s linear infinite alternate;
+  }
+
+  /* RGB Button */
+  .rgb-btn {
+    width: 100%;
+    border: none;
+    padding: 13px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #05050a;
+    cursor: pointer;
+    background: linear-gradient(90deg, #ff0055, #ffcc00, #00ff88, #00ccff, #aa00ff, #ff0055);
+    background-size: 300% 300%;
+    animation: rgbFlow 3s ease infinite, rgbGlow 5s linear infinite alternate;
+    transition: transform 0.15s;
+  }
+
+  .rgb-btn:active {
+    transform: scale(0.98);
+  }
+
+  .back-btn {
+    margin-top: 12px;
+    width: 100%;
+    background: #171b2b;
+    color: #ffffff;
+    border: 1px solid #303754;
+    padding: 11px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* Status Message Box */
+  .msg-box {
+    margin-top: 14px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    text-align: center;
+    display: none;
+  }
+
+  .msg-box.error {
+    display: block;
+    background: rgba(255, 42, 42, 0.15);
+    border: 1px solid #ff2a2a;
+    color: #ff8080;
+  }
+
+  .msg-box.success {
+    display: block;
+    background: rgba(0, 230, 118, 0.15);
+    border: 1px solid #00e676;
+    color: #69f0ae;
+  }
+</style>
+</head>
+<body>
+
+<div class="rgb-card">
+  <div class="card-inner">
+    <h1 class="title" id="screenTitle">Welcome Back</h1>
+    <p class="subtitle" id="screenSubtitle">Login or create a new account</p>
+
+    <!-- Tabs -->
+    <div class="tabs" id="authTabs">
+      <button class="tab-btn active" onclick="showScreen('login')">Login</button>
+      <button class="tab-btn" onclick="showScreen('register')">Register</button>
+    </div>
+
+    <!-- LOGIN SCREEN -->
+    <form class="screen active" id="loginScreen" onsubmit="handleLogin(event)">
+      <div class="input-group">
+        <label>Email</label>
+        <div class="rgb-input-wrap">
+          <input type="email" id="loginEmail" placeholder="example@gmail.com" required>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>Password</label>
+        <div class="rgb-input-wrap">
+          <input type="password" id="loginPassword" placeholder="Enter your password" required>
+        </div>
+      </div>
+
+      <div class="options-row">
+        <label class="remember-label">
+          <input type="checkbox" id="rememberMe">
+          <span>Remember Me</span>
+        </label>
+        <button type="button" class="forgot-link" onclick="showScreen('forgot')">Forgot Password?</button>
+      </div>
+
+      <button type="submit" class="rgb-btn">LOGIN</button>
+    </form>
+
+    <!-- REGISTER SCREEN -->
+    <form class="screen" id="registerScreen" onsubmit="handleRegister(event)">
+      <div class="input-group">
+        <label>Username</label>
+        <div class="rgb-input-wrap">
+          <input type="text" id="regUsername" placeholder="Enter your username" required>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>Email</label>
+        <div class="rgb-input-wrap">
+          <input type="email" id="regEmail" placeholder="example@gmail.com" required>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>Password (min 6 characters)</label>
+        <div class="rgb-input-wrap">
+          <input type="password" id="regPassword" placeholder="Create password" minlength="6" oninput="checkPasswordMatch()" required>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>Confirm Password</label>
+        <div class="rgb-input-wrap confirm-red" id="confirmWrap">
+          <input type="password" id="regConfirmPassword" placeholder="Re-enter password" oninput="checkPasswordMatch()" required>
+        </div>
+        <div class="match-status" id="matchStatus">Password does not match</div>
+      </div>
+
+      <button type="submit" class="rgb-btn">REGISTER</button>
+    </form>
+
+    <!-- FORGOT PASSWORD SCREEN -->
+    <form class="screen" id="forgotScreen" onsubmit="handleForgot(event)">
+      <div class="input-group">
+        <label>Enter Your Gmail Address</label>
+        <div class="rgb-input-wrap">
+          <input type="email" id="forgotEmail" placeholder="example@gmail.com" required>
+        </div>
+      </div>
+
+      <button type="submit" class="rgb-btn">SEND RESET LINK</button>
+      <button type="button" class="back-btn" onclick="showScreen('login')">← Back to Login</button>
+    </form>
+
+    <div class="msg-box" id="msgBox"></div>
+  </div>
+</div>
+
+<script>
+  const msgBox = document.getElementById('msgBox');
+
+  function showMessage(text, type) {
+    msgBox.textContent = text;
+    msgBox.className = 'msg-box ' + type;
+  }
+
+  function clearMessage() {
+    msgBox.textContent = '';
+    msgBox.className = 'msg-box';
+  }
+
+  function showScreen(name) {
+    clearMessage();
+    const loginScreen = document.getElementById('loginScreen');
+    const registerScreen = document.getElementById('registerScreen');
+    const forgotScreen = document.getElementById('forgotScreen');
+    const tabs = document.getElementById('authTabs');
+    const tabBtns = tabs.querySelectorAll('.tab-btn');
+    const title = document.getElementById('screenTitle');
+    const subtitle = document.getElementById('screenSubtitle');
+
+    loginScreen.classList.remove('active');
+    registerScreen.classList.remove('active');
+    forgotScreen.classList.remove('active');
+    tabBtns.forEach(b => b.classList.remove('active'));
+
+    if (name === 'login') {
+      loginScreen.classList.add('active');
+      tabs.style.display = 'flex';
+      tabBtns[0].classList.add('active');
+      title.textContent = 'Welcome Back';
+      subtitle.textContent = 'Login or create a new account';
+    } else if (name === 'register') {
+      registerScreen.classList.add('active');
+      tabs.style.display = 'flex';
+      tabBtns[1].classList.add('active');
+      title.textContent = 'Create Account';
+      subtitle.textContent = 'Fill in your details below';
+    } else if (name === 'forgot') {
+      forgotScreen.classList.add('active');
+      tabs.style.display = 'none';
+      title.textContent = 'Reset Password';
+      subtitle.textContent = 'Enter your Gmail to receive a reset link';
+    }
+  }
+
+  // Confirm Password Red -> Green Logic
+  function checkPasswordMatch() {
+    const pass = document.getElementById('regPassword').value;
+    const confirm = document.getElementById('regConfirmPassword').value;
+    const wrap = document.getElementById('confirmWrap');
+    const status = document.getElementById('matchStatus');
+
+    if (pass.length >= 6 && confirm.length > 0 && pass === confirm) {
+      wrap.classList.remove('confirm-red');
+      wrap.classList.add('confirm-green');
+      status.textContent = 'Password matched!';
+      status.classList.add('matched');
+      return true;
+    } else {
+      wrap.classList.remove('confirm-green');
+      wrap.classList.add('confirm-red');
+      status.textContent = pass.length < 6 ? 'Minimum 6 characters required' : 'Password does not match';
+      status.classList.remove('matched');
+      return false;
+    }
+  }
+
+  function handleLogin(e) {
+    e.preventDefault();
+    const email = document.getElementById('loginEmail').value.trim();
+    const pass = document.getElementById('loginPassword').value;
+
+    if (!email.includes('@') || pass.length < 6) {
+      showMessage('সঠিক ইমেইল এবং কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।', 'error');
+      return;
+    }
+
+    // TODO: Connect Firebase Auth signInWithEmailAndPassword(auth, email, pass) here
+    showMessage('ফর্ম ভ্যালিডেশন সফল! এখন Firebase কানেক্ট করলেই লগইন হবে।', 'success');
+  }
+
+  function handleRegister(e) {
+    e.preventDefault();
+    const username = document.getElementById('regUsername').value.trim();
+    const email = document.getElementById('regEmail').value.trim();
+
+    if (username.length < 3) {
+      showMessage('ইউজারনেম কমপক্ষে ৩ অক্ষরের হতে হবে।', 'error');
+      return;
+    }
+    if (!email.includes('@')) {
+      showMessage('সঠিক ইমেইল ঠিকানা দিন।', 'error');
+      return;
+    }
+    if (!checkPasswordMatch()) {
+      showMessage('Confirm Password মিলেনি—সবুজ হওয়া পর্যন্ত সঠিকভাবে লিখুন।', 'error');
+      return;
+    }
+
+    // TODO: Connect Firebase Auth createUserWithEmailAndPassword(auth, email, pass) here
+    showMessage('রেজিস্ট্রেশন ফর্ম প্রস্তুত! Firebase কানেক্ট করলে অ্যাকাউন্ট তৈরি হবে।', 'success');
+  }
+
+  function handleForgot(e) {
+    e.preventDefault();
+    const email = document.getElementById('forgotEmail').value.trim();
+
+    if (!email.includes('@')) {
+      showMessage('সঠিক Gmail ঠিকানা দিন।', 'error');
+      return;
+    }
+
+    // TODO: Connect Firebase Auth sendPasswordResetEmail(auth, email) here
+    showMessage('রিসেট লিংক পাঠানোর ফর্ম প্রস্তুত! (' + email + ')', 'success');
+  }
+</script>
+
+</body>
+</html>
